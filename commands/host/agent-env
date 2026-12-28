@@ -133,7 +133,22 @@ validateSlug() {
     fi
 }
 
-getWorktreeRoot() { echo "$(dirname "$DDEV_APPROOT")/$(basename "$DDEV_APPROOT")-agents"; }
+getWorktreeRoot() {
+    local configured="" json
+    if [ -f "$DDEV_APPROOT/.ddev/agent-env.yaml" ]; then
+        json=$(readConfigJson)
+        configured=$(queryConfig "$json" "worktree_root")
+    fi
+
+    if [ -z "$configured" ]; then
+        echo "$(dirname "$DDEV_APPROOT")/$(basename "$DDEV_APPROOT")-agents"
+        return 0
+    fi
+
+    python3 -c 'import os,sys; print(os.path.normpath(os.path.join(sys.argv[1], os.path.expanduser(sys.argv[2]))))' \
+        "$DDEV_APPROOT" "$configured"
+}
+
 getWorktreePath() { echo "$(getWorktreeRoot)/$1"; }
 getTargetProject() { echo "$DDEV_PROJECT-$1"; }
 getBranchName() { echo "agent/$1"; }

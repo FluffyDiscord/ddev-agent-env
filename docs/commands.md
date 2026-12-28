@@ -8,7 +8,7 @@ Run every command from the source project's directory. `ddev agent-env --help` p
 
 | What | Value |
 |---|---|
-| Worktree | `../<dir>-agents/<slug>`, where `<dir>` is the source project's directory name |
+| Worktree | `../<dir>-agents/<slug>`, where `<dir>` is the source project's directory name, or a folder in [`worktree_root`](configuration.md#nested-projects) |
 | Branch | `agent/<slug>`, new, from `HEAD` |
 | DDEV project | `<project>-<slug>` |
 | Database | The golden snapshot, restored |

@@ -50,3 +50,7 @@ hooks:
 
 # Most clones running at once; create --force ignores it.
 max_clones: 8
+
+# Folder for the clones. Default: ../<project>-agents. Choose one outside of
+# every other DDEV project if this project lies inside another one.
+# worktree_root: ../../myproject-agents

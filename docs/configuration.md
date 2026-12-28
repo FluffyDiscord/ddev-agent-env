@@ -77,6 +77,7 @@ hooks:
   post_worktree: []
   pre_remove: []
 max_clones: 8
+worktree_root: ../myapp-agents   # the project's directory name with -agents
 ```
 
 | Option | Default | Meaning |
@@ -91,13 +92,24 @@ max_clones: 8
 | `hooks.post_worktree` | none | Host-side commands run once the clone is started and restored. See [Host-side hooks](hooks-and-services.md#host-side-hooks). |
 | `hooks.pre_remove` | none | Host-side commands run before `remove` deletes the clone. |
 | `max_clones` | `8` | Most clones that may run at once. |
+| `worktree_root` | `../<dir>-agents` | Folder for the clones, relative to the project root. See [Nested projects](#nested-projects). |
 
 - A `copy_paths` or `env_rewrite_paths` entry missing in the source is skipped with a warning.
 - A copy path that exists in the source but not in the clone fails `create` with exit 13.
 - `--fresh-deps` skips `derived` and installs dependencies in the clone instead. See [create](commands.md#create).
 - An empty `env_rewrite_paths` falls back to `.env.local` too, when that file exists.
 - `env_redact` matches `KEY=value` and `export KEY=value` lines. `--with-secrets` keeps the real values.
-- `max_clones` counts running DDEV projects whose directory is under `../myapp-agents/`. Stopped clones don't count.
+- `max_clones` counts running DDEV projects whose directory is under the clone folder. Stopped clones don't count.
+
+## Nested projects
+
+**Set `worktree_root` when your project lies inside another DDEV project.** DDEV prefers a registered project in a parent folder, so `ddev start` in a new clone there starts the outer project. Put the clones outside of it:
+
+```yaml
+worktree_root: ../../myapp-agents
+```
+
+Remove existing clones before you change it, because `list` and `remove` look only in the current folder.
 
 ## Env rewrite
 
@@ -196,6 +208,9 @@ hooks:
 
 # Refuse to create a clone while this many are running.
 max_clones: 8
+
+# Folder for the clones.
+worktree_root: ../myapp-agents
 ```
 
 - **List a partly tracked directory file by file.** `config/jwt` also holds tracked files, so the worktree already has the directory, and copying it in nests the keys at `config/jwt/jwt/private.pem`. Same for any directory that mixes tracked and git-ignored files.

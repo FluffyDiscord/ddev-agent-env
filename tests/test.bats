@@ -313,6 +313,26 @@ node_modules" ]
   [ "$output" = "UNAVAILABLE" ]
 }
 
+@test "getWorktreeRoot reads worktree_root relative to the project and defaults to a sibling folder" {
+  library
+  run getWorktreeRoot
+  [ "$status" -eq 0 ]
+  [ "$output" = "${TESTDIR}/project-agents" ]
+
+  echo 'max_clones: 2' >"${DDEV_APPROOT}/.ddev/agent-env.yaml"
+  run getWorktreeRoot
+  [ "$output" = "${TESTDIR}/project-agents" ]
+
+  echo 'worktree_root: ../elsewhere/clones' >"${DDEV_APPROOT}/.ddev/agent-env.yaml"
+  run getWorktreePath alpha
+  [ "$status" -eq 0 ]
+  [ "$output" = "${TESTDIR}/elsewhere/clones/alpha" ]
+
+  echo 'worktree_root: /srv/clones' >"${DDEV_APPROOT}/.ddev/agent-env.yaml"
+  run getWorktreeRoot
+  [ "$output" = "/srv/clones" ]
+}
+
 @test "listCloneSlugs lists worktree directories and nothing when the root is absent" {
   library
   run listCloneSlugs
