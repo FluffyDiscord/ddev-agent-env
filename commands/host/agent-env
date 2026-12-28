@@ -136,7 +136,7 @@ validateSlug() {
 getWorktreeRoot() {
     local configured="" json
     if [ -f "$DDEV_APPROOT/.ddev/agent-env.yaml" ]; then
-        json=$(readConfigJson)
+        json=$(readConfigJson) || exit $?
         configured=$(queryConfig "$json" "worktree_root")
     fi
 
@@ -1367,6 +1367,10 @@ main() {
 
     local subcommand=${1:-}
     [ $# -eq 0 ] || shift
+
+    case "$subcommand" in
+        list|path|create|remove) getWorktreeRoot >/dev/null || exit $? ;;
+    esac
 
     case "$subcommand" in
         list) commandList "$@" ;;

@@ -333,6 +333,17 @@ node_modules" ]
   [ "$output" = "/srv/clones" ]
 }
 
+@test "an unreadable config stops every command that needs the clone folder with exit 14" {
+  echo 'worktree_root: [unclosed' >"${DDEV_APPROOT}/.ddev/agent-env.yaml"
+
+  local subcommand
+  for subcommand in "list" "path alpha" "create alpha --fresh --no-start" "remove alpha --yes"; do
+    run bash "${COMMAND}" $subcommand
+    [ "$status" -eq 14 ]
+    [[ "$output" == *"could not parse"* ]]
+  done
+}
+
 @test "listCloneSlugs lists worktree directories and nothing when the root is absent" {
   library
   run listCloneSlugs
